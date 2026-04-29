@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIT e-AT: Kembara Bijak SKOP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Library untuk jana PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #ffb3c6;
+            --primary-yellow: #facc15;
+            --accent-pink: #ff85a1;
+            --soft-pink: #fff5f7;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: var(--soft-pink);
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* Latar Belakang Beranimasi */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 179, 198, 0.5);
+            border-radius: 50%;
+            animation: rise 15s infinite ease-in;
+        }
+
+        .bubble:nth-child(even) { background: rgba(250, 204, 21, 0.4); }
+
+        @keyframes rise {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-120vh) scale(1.5); opacity: 0; }
+        }
+
+        /* Kod Warna SKOP */
+        .skop-s { background-color: #f87171; border: 4px solid #ffffff; box-shadow: 0 4px 10px rgba(248, 113, 113, 0.3); }
+        .skop-k { background-color: #60a5fa; border: 4px solid #ffffff; box-shadow: 0 4px 10px rgba(96, 165, 250, 0.3); }
+        .skop-o { background-color: #fbbf24; border: 4px solid #ffffff; box-shadow: 0 4px 10px rgba(251, 191, 36, 0.3); }
+        .skop-p { background-color: #34d399; border: 4px solid #ffffff; box-shadow: 0 4px 10px rgba(52, 211, 153, 0.3); }
+
+        .bubble-btn {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-bottom: 6px solid rgba(0,0,0,0.1);
+        }
+        .bubble-btn:hover { transform: scale(1.05) rotate(-1deg); }
+        .bubble-btn:active { transform: translateY(4px); border-bottom-width: 0; }
+
+        .active-level {
+            background-color: var(--primary-yellow) !important;
+            color: #854d0e !important;
+            border: 4px solid #ffffff !important;
+            box-shadow: 0 0 20px var(--primary-yellow);
+        }
+
+        .locked-level { opacity: 0.6; filter: grayscale(0.8); cursor: not-allowed; pointer-events: none; }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .float-anim { animation: float 4s infinite ease-in-out; }
+
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        .shake-effect { animation: shake 0.3s ease-in-out; }
+
+        .score-pop { animation: pop 0.3s ease-out; }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+        .star-rating input { display: none; }
+        .star-rating label { font-size: 2.5rem; color: #e5e7eb; cursor: pointer; transition: color 0.2s; }
+        .star-rating input:checked ~ label { color: #facc15; }
+        .star-rating label:hover, .star-rating label:hover ~ label { color: #fde047; }
+        
+        #certificate-area {
+            background: #ffffff;
+            border: 20px solid #facc15;
+            padding: 40px;
+            position: relative;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .cert-border-inner { border: 2px solid #ff85a1; padding: 30px; height: 100%; }
+        .teacher-card { border-left: 12px solid var(--accent-pink); }
+    </style>
+</head>
+<body>
+
+    <div class="animated-bg" id="bg-bubbles"></div>
+
+    <div class="max-w-4xl mx-auto min-h-screen py-6 md:py-10 px-2 md:px-6">
+        <div class="bg-white/95 rounded-[4rem] shadow-2xl overflow-hidden border-[14px] border-yellow-400 relative">
+            
+            <!-- Bahagian Kepala -->
+            <div class="bg-gradient-to-b from-pink-300 to-pink-400 p-8 text-white text-center relative border-b-8 border-pink-700">
+                <div class="flex justify-center gap-6 mb-3">
+                    <span class="text-5xl float-anim">🌸</span>
+                    <span class="text-5xl float-anim" style="animation-delay: 1s">✨</span>
+                    <span class="text-5xl float-anim" style="animation-delay: 2s">⭐</span>
+                </div>
+                <h1 class="text-4xl md:text-6xl font-black mb-1 drop-shadow-lg uppercase tracking-widest text-white text-center">KIT e-AT</h1>
+                <p id="sub-header" class="text-white/90 font-semibold text-sm md:text-xl uppercase tracking-tighter italic text-center text-center">Kembara Pintar Bina Ayat</p>
+                
+                <!-- Info Pemain -->
+                <div id="game-ui-header" class="hidden mt-4">
+                    <div class="absolute top-4 right-4 flex items-center gap-3">
+                        <button onclick="window.toggleMute()" id="mute-btn" class="bg-pink-800/40 p-2 rounded-full hover:bg-pink-700 transition border border-white/40">
+                            <span id="mute-icon" class="text-xl">🔊</span>
+                        </button>
+                        <div class="bg-yellow-400 text-yellow-900 px-6 py-2 rounded-full font-black border-4 border-white shadow-xl flex items-center gap-2" id="score-container">
+                            <span class="text-xl">⭐</span>
+                            <span id="total-score" class="text-2xl">0</span>
+                        </div>
+                    </div>
+                    <div class="absolute top-4 left-4 bg-white/30 px-4 py-2 rounded-2xl text-xs text-white hidden md:block text-left border border-white/30 backdrop-blur-md">
+                        <p class="font-bold">Pemain: <span id="display-name" class="text-yellow-100 uppercase font-black"></span></p>
+                        <p class="font-bold">Kelas: <span id="display-class" class="text-yellow-100 uppercase font-black"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="main-view">
+                
+                <!-- 1. HALAMAN UTAMA -->
+                <div id="home-view" class="p-10 md:p-20 text-center">
+                    <div class="relative inline-block mb-8">
+                        <div class="absolute -top-10 -left-10 text-6xl animate-bounce">🌈</div>
+                        <div class="absolute -bottom-10 -right-10 text-6xl animate-pulse">🍭</div>
+                        <h2 class="text-5xl md:text-7xl font-black text-pink-400 mb-2 leading-tight">HAI KAWAN!<br><span class="text-yellow-500">JOM MAIN!</span></h2>
+                    </div>
+                    
+                    <div class="bg-pink-50/50 p-8 rounded-[3.5rem] border-4 border-dashed border-pink-200 mb-10 shadow-inner">
+                        <p class="text-xl md:text-2xl text-pink-500 font-bold leading-relaxed">Sertai kembara ajaib membina ayat yang mantap mengikut tatabahasa yang betul!</p>
+                    </div>
+
+                    <button onclick="window.goSetup()" class="bubble-btn px-20 py-8 bg-pink-400 text-white rounded-full font-black text-4xl shadow-[0_12px_0_#f472b6] hover:bg-pink-300 transition-all uppercase tracking-tighter">
+                        MULA KEMBARA ➔
+                    </button>
+                </div>
+
+                <!-- 2. KAD PENGENALAN -->
+                <div id="setup-view" class="hidden p-8 md:p-12 relative text-center">
+                    <button onclick="window.backToHome()" class="absolute top-4 left-4 bg-white text-pink-400 border-4 border-pink-100 p-3 rounded-full shadow-xl hover:scale-110 transition active:scale-95 z-20">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M15 19l-7-7 7-7" /></svg>
+                    </button>
+
+                    <div class="max-w-xl mx-auto bg-pink-50/30 p-8 md:p-10 rounded-[3rem] border-4 border-pink-100 shadow-2xl relative">
+                        <div class="flex justify-between items-center mb-8">
+                            <h2 class="text-2xl md:text-3xl font-black text-pink-500 italic tracking-tight uppercase text-center w-full md:w-auto">KAD PENGENALAN</h2>
+                            <button onclick="window.showTeacherLogin()" class="bg-yellow-400 text-yellow-900 px-4 py-2 rounded-full font-black text-xs hover:bg-yellow-300 border-2 border-white shadow-lg whitespace-nowrap">PORTAL GURU</button>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-xs font-black text-pink-400 mb-2 ml-4 uppercase tracking-widest">Nama Penuh</label>
+                                <input type="text" id="input-nama" class="w-full px-6 py-4 rounded-3xl border-4 border-white focus:border-pink-300 focus:bg-white outline-none font-bold text-pink-600 text-xl transition-all text-center" placeholder="Nama anda...">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-black text-pink-400 mb-2 ml-4 uppercase tracking-widest">Kelas</label>
+                                    <input type="text" id="input-kelas" class="w-full px-6 py-4 rounded-3xl border-4 border-white focus:border-pink-300 focus:bg-white outline-none font-bold text-pink-600 text-xl transition-all text-center" placeholder="3 Amanah">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-black text-pink-400 mb-2 ml-4 uppercase tracking-widest text-center">Sekolah</label>
+                                    <input type="text" id="input-sekolah" class="w-full px-6 py-4 rounded-3xl border-4 border-white focus:border-pink-300 focus:bg-white outline-none font-bold text-pink-600 text-xl transition-all text-center" placeholder="Nama sekolah...">
+                                </div>
+                            </div>
+                            <div class="pt-4 text-center">
+                                <p class="text-center font-black text-pink-400 mb-4 uppercase tracking-widest underline decoration-yellow-400">Tahap Pengetahuan Ayat Tunggal</p>
+                                <div class="grid grid-cols-1 gap-3">
+                                    <label class="flex items-center gap-4 p-4 bg-white rounded-3xl border-4 border-transparent hover:border-pink-200 cursor-pointer transition shadow-sm text-left">
+                                        <input type="radio" name="pref" value="Mahir" class="w-6 h-6 accent-pink-400">
+                                        <span class="font-bold text-pink-700">Saya sudah mahir. 🏆</span>
+                                    </label>
+                                    <label class="flex items-center gap-4 p-4 bg-white rounded-3xl border-4 border-transparent hover:border-pink-200 cursor-pointer transition shadow-sm text-left">
+                                        <input type="radio" name="pref" value="Tahu Sedikit" checked class="w-6 h-6 accent-pink-400">
+                                        <span class="font-bold text-pink-700">Saya tahu sedikit. 😊</span>
+                                    </label>
+                                    <label class="flex items-center gap-4 p-4 bg-white rounded-3xl border-4 border-transparent hover:border-pink-200 cursor-pointer transition shadow-sm text-left">
+                                        <input type="radio" name="pref" value="Belum Tahu" class="w-6 h-6 accent-pink-400">
+                                        <span class="font-bold text-pink-700">Mari belajar bersama! 🎈</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <button onclick="window.goToNotes()" class="bubble-btn w-full py-6 mt-6 bg-pink-400 text-white rounded-3xl font-black text-xl shadow-[0_10px_0_#f472b6] hover:bg-pink-300 uppercase tracking-widest text-center">Seterusnya ➔</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. NOTA SKOP -->
+                <div id="notes-view" class="hidden p-6 md:p-10 relative text-center">
+                    <button onclick="window.backToSetup()" class="absolute top-4 left-4 bg-white text-pink-400 border-4 border-pink-100 p-2 rounded-full shadow-lg hover:scale-110 transition z-20">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M15 19l-7-7 7-7" /></svg>
+                    </button>
+
+                    <div class="text-center mb-10">
+                        <h2 class="text-4xl font-black text-pink-400 mb-2 uppercase text-center">Nota Bijak SKOP</h2>
+                        <div class="inline-block px-6 py-2 bg-yellow-400 text-yellow-900 rounded-full font-black text-sm uppercase text-center">Formula Bina Ayat</div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10 text-white font-bold text-center">
+                        <div class="skop-s p-8 rounded-[3rem]">
+                            <h3 class="text-3xl font-black mb-2 tracking-tighter uppercase text-center">S = SUBJEK</h3>
+                            <p class="text-[10px] uppercase opacity-90 mb-4 tracking-widest text-pink-100 text-center">Siapa / Apa (Pelaku)</p>
+                            <p class="bg-white/20 p-4 rounded-2xl italic font-bold text-center">Contoh: Adik, Ibu, Kucing.</p>
+                        </div>
+                        <div class="skop-k p-8 rounded-[3rem]">
+                            <h3 class="text-3xl font-black mb-2 tracking-tighter uppercase text-center">K = KATA KERJA</h3>
+                            <p class="text-[10px] uppercase opacity-90 mb-4 tracking-widest text-blue-100 text-center">Buat Apa (Perbuatan)</p>
+                            <p class="bg-white/20 p-4 rounded-2xl italic font-bold text-center">Contoh: makan, berlari, membaca.</p>
+                        </div>
+                        <div class="skop-o p-8 rounded-[3rem]">
+                            <h3 class="text-3xl font-black mb-2 tracking-tighter uppercase text-center">O = OBJEK</h3>
+                            <p class="text-[10px] uppercase opacity-90 mb-4 tracking-widest text-yellow-100 text-center">Penerima Perbuatan</p>
+                            <p class="bg-white/20 p-4 rounded-2xl italic font-bold text-center">Contoh: roti, bola, buku.</p>
+                        </div>
+                        <div class="skop-p p-8 rounded-[3rem]">
+                            <h3 class="text-3xl font-black mb-2 tracking-tighter uppercase text-center">P = PERLUASAN</h3>
+                            <p class="text-[10px] uppercase opacity-90 mb-4 tracking-widest text-green-100 text-center">Huraian (Tempat/Cara)</p>
+                            <p class="bg-white/20 p-4 rounded-2xl italic font-bold text-center">Contoh: di dapur, dengan pantas.</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-center text-center">
+                        <button onclick="window.startGame()" class="bubble-btn px-20 py-8 bg-yellow-400 text-yellow-900 rounded-full font-black text-3xl shadow-[0_10px_0_#a16207] hover:bg-yellow-300 uppercase tracking-widest text-center">MULA KEMBARA! ➔</button>
+                    </div>
+                </div>
+
+                <!-- 4. PERMAINAN -->
+                <div id="game-view" class="hidden relative p-4 md:p-8">
+                    <button onclick="window.backToNotes()" class="absolute top-2 left-2 bg-pink-100 text-pink-400 p-2 rounded-full hover:bg-pink-200 transition" title="Lihat Nota">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                    </button>
+
+                    <div class="flex flex-wrap justify-center bg-white/60 p-4 pt-12 gap-2 border-b-4 border-yellow-300 rounded-t-3xl text-center" id="nav-tabs">
+                        <button id="btn-1" onclick="window.changeLevel(1)" class="bubble-btn px-4 py-2 bg-white rounded-2xl text-xs font-black border-2 border-yellow-400 uppercase">T1</button>
+                        <button id="btn-2" onclick="window.changeLevel(2)" class="bubble-btn px-4 py-2 bg-white rounded-2xl text-xs font-black border-2 border-yellow-400 uppercase locked-level">🔒</button>
+                        <button id="btn-3" onclick="window.changeLevel(3)" class="bubble-btn px-4 py-2 bg-white rounded-2xl text-xs font-black border-2 border-yellow-400 uppercase locked-level">🔒</button>
+                        <button id="btn-4" onclick="window.changeLevel(4)" class="bubble-btn px-4 py-2 bg-white rounded-2xl text-xs font-black border-2 border-yellow-400 uppercase locked-level">🔒</button>
+                        <button id="btn-5" onclick="window.changeLevel(5)" class="bubble-btn px-4 py-2 bg-white rounded-2xl text-xs font-black border-2 border-yellow-400 uppercase locked-level">🔒</button>
+                        <button id="btn-6" onclick="window.changeLevel(6)" class="bubble-btn px-4 py-2 bg-white rounded-2xl text-xs font-black border-2 border-yellow-400 uppercase locked-level">🔒</button>
+                    </div>
+
+                    <div class="px-6 py-6 flex justify-between items-center font-black">
+                        <div class="bg-pink-400 text-white px-4 py-1 rounded-full text-[10px] uppercase text-center" id="level-title-display">Misi 1</div>
+                        <div class="text-pink-300 text-xs tracking-widest uppercase text-center" id="question-counter">SOALAN 1 / 10</div>
+                    </div>
+
+                    <div class="min-h-[400px] text-center" id="level-content"></div>
+
+                    <div id="feedback-area" class="mt-8 px-6 py-8 rounded-[3rem] bg-white border-4 border-pink-100 shadow-xl hidden text-center">
+                        <div class="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+                            <div class="flex items-center gap-6">
+                                <div id="char-icon" class="text-7xl text-center">😊</div>
+                                <div id="feedback-message" class="text-xl font-black leading-tight text-pink-600 uppercase tracking-tighter text-center"></div>
+                            </div>
+                            <button id="next-btn" onclick="window.nextQuestion()" class="hidden px-14 py-6 bg-yellow-400 text-yellow-900 rounded-full font-black text-2xl shadow-[0_8px_0_#a16207] active:translate-y-1 text-center">TERUSKAN! ➔</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. HALAMAN PENILAIAN -->
+                <div id="feedback-view" class="hidden p-8 md:p-12 text-center text-center">
+                    <div class="max-w-2xl mx-auto bg-white p-10 rounded-[4rem] border-8 border-yellow-400 shadow-2xl text-center">
+                        <h2 class="text-4xl font-black text-pink-400 mb-4 uppercase tracking-tighter text-center">MISI SELESAI! 🏆</h2>
+                        <p class="text-gray-500 font-bold mb-10 text-center uppercase tracking-widest">Sila berikan penilaian anda</p>
+                        
+                        <div class="space-y-8 text-left text-center">
+                            <div class="bg-pink-50/50 p-6 rounded-3xl border-2 border-pink-100">
+                                <p class="font-black text-pink-600 uppercase text-xs mb-2">1. Kesesuaian Kandungan</p>
+                                <div class="star-rating flex flex-row-reverse justify-end gap-2 text-center">
+                                    <input type="radio" id="suit-5" name="suit" value="5"><label for="suit-5">★</label>
+                                    <input type="radio" id="suit-4" name="suit" value="4"><label for="suit-4">★</label>
+                                    <input type="radio" id="suit-3" name="suit" value="3"><label for="suit-3">★</label>
+                                    <input type="radio" id="suit-2" name="suit" value="2"><label for="suit-2">★</label>
+                                    <input type="radio" id="suit-1" name="suit" value="1"><label for="suit-1">★</label>
+                                </div>
+                            </div>
+                            <div class="bg-yellow-50/50 p-6 rounded-3xl border-2 border-yellow-100">
+                                <p class="font-black text-yellow-700 uppercase text-xs mb-2 text-center">2. Keberkesanan Penggunaan</p>
+                                <div class="star-rating flex flex-row-reverse justify-end gap-2">
+                                    <input type="radio" id="eff-5" name="eff" value="5"><label for="eff-5">★</label>
+                                    <input type="radio" id="eff-4" name="eff" value="4"><label for="eff-4">★</label>
+                                    <input type="radio" id="eff-3" name="eff" value="3"><label for="eff-3">★</label>
+                                    <input type="radio" id="eff-2" name="eff" value="2"><label for="eff-2">★</label>
+                                    <input type="radio" id="eff-1" name="eff" value="1"><label for="eff-1">★</label>
+                                </div>
+                            </div>
+                            <div class="bg-blue-50/50 p-6 rounded-3xl border-2 border-blue-100">
+                                <p class="font-black text-blue-600 uppercase text-xs mb-2">3. Kemudahan Penggunaan</p>
+                                <div class="star-rating flex flex-row-reverse justify-end gap-2 text-center">
+                                    <input type="radio" id="ease-5" name="ease" value="5"><label for="ease-5">★</label>
+                                    <input type="radio" id="ease-4" name="ease" value="4"><label for="ease-4">★</label>
+                                    <input type="radio" id="ease-3" name="ease" value="3"><label for="ease-3">★</label>
+                                    <input type="radio" id="ease-2" name="ease" value="2"><label for="ease-2">★</label>
+                                    <input type="radio" id="ease-1" name="ease" value="1"><label for="ease-1">★</label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-black text-gray-400 uppercase text-[10px] mb-2 ml-4">Komen & Cadangan</label>
+                                <textarea id="user-comment" class="w-full p-6 rounded-[2rem] border-4 border-pink-50 bg-white outline-none font-bold text-pink-700 h-32 text-center" placeholder="Taip di sini..."></textarea>
+                            </div>
+                        </div>
+
+                        <button onclick="window.submitFeedback()" class="bubble-btn w-full py-6 mt-10 bg-pink-600 text-white rounded-full font-black text-2xl shadow-[0_10px_0_#9d174d] hover:bg-pink-500 uppercase tracking-widest text-center">Hantar Penilaian ➔</button>
+                    </div>
+                </div>
+
+                <!-- 6. SKRIN NO TELEFON -->
+                <div id="phone-view" class="hidden p-8 md:p-12 text-center">
+                    <div class="max-w-xl mx-auto bg-white p-10 rounded-[4rem] border-8 border-yellow-400 shadow-2xl text-center">
+                        <div class="text-6xl mb-6 text-center text-center text-center">📱</div>
+                        <h2 class="text-3xl font-black text-pink-500 mb-4 uppercase tracking-tighter text-center">HAMPIR SIAP!</h2>
+                        <p class="text-gray-500 font-bold mb-8 uppercase tracking-widest text-sm text-center">Masukkan nombor telefon untuk menjana sijil.</p>
+                        <div class="mb-8"><input type="tel" id="input-phone" class="w-full px-6 py-5 rounded-full border-4 border-pink-100 bg-pink-50 focus:border-pink-300 outline-none font-black text-pink-700 text-3xl text-center transition-all" placeholder="0123456789"></div>
+                        <button onclick="window.generateCert()" class="bubble-btn w-full py-6 bg-yellow-400 text-yellow-900 rounded-full font-black text-2xl shadow-[0_10px_0_#a16207] hover:bg-yellow-300 uppercase tracking-widest text-center">Jana Sijil Saya 📜</button>
+                    </div>
+                </div>
+
+                <!-- 7. SKRIN SIJIL -->
+                <div id="cert-view" class="hidden p-6 md:p-10 text-center">
+                    <div id="certificate-area" class="max-w-3xl mx-auto rounded-lg text-center">
+                        <div class="cert-border-inner flex flex-col items-center text-center">
+                            <div class="text-5xl mb-4 tracking-widest">🎖️</div>
+                            <h2 class="text-4xl font-black text-yellow-600 uppercase tracking-tighter mb-2 text-center">Sijil Penghargaan</h2>
+                            <p class="text-gray-400 font-bold uppercase tracking-widest text-xs mb-10 text-center">Diberikan Dengan Bangganya Kepada</p>
+                            <h3 id="cert-name" class="text-4xl md:text-5xl font-black text-pink-500 uppercase border-b-4 border-pink-200 px-10 pb-2 mb-6 text-center">NAMA PEMAIN</h3>
+                            <p class="text-gray-600 font-bold text-lg leading-relaxed max-w-md mx-auto mb-10 text-center">Kerana telah berjaya melengkapkan kembara ilmu dalam aplikasi <span class="text-yellow-500">KIT e-AT</span> dan menguasai Teknik Bina Ayat SKOP dengan cemerlang.</p>
+                            <div class="flex justify-between w-full mt-10 border-t-2 border-dashed border-gray-100 pt-6"><div class="text-left text-center"><p class="text-[10px] font-black text-gray-400 uppercase">Tarikh</p><p id="cert-date" class="font-bold text-sm text-gray-700 text-center">30 APRIL 2026</p></div><div class="text-right text-center"><p class="text-[10px] font-black text-gray-400 uppercase text-center">Kelas</p><p id="cert-class" class="font-bold text-sm text-gray-700 uppercase">3 AMANAH</p></div></div>
+                            <div class="mt-10 flex justify-center gap-2 text-center"><span class="text-3xl">🌸</span><span class="text-3xl">🎀</span><span class="text-3xl">🌸</span></div>
+                        </div>
+                    </div>
+                    <div class="mt-10 flex flex-wrap justify-center gap-4 text-center text-center">
+                        <button onclick="window.downloadCert()" class="bubble-btn px-12 py-5 bg-pink-400 text-white rounded-full font-black text-xl shadow-[0_8px_0_#f472b6] text-center">Muat Turun Sijil PDF 📄</button>
+                        <button onclick="location.reload()" class="bubble-btn px-12 py-5 bg-gray-200 text-gray-600 rounded-full font-black text-xl shadow-[0_8px_0_#9ca3af] text-center">Mula Semula 🔄</button>
+                    </div>
+                </div>
+
+                <!-- 8. PORTAL GURU -->
+                <div id="teacher-view" class="hidden p-6 md:p-10 relative text-center">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-8 bg-white p-8 rounded-[3rem] border-4 border-yellow-400 gap-4 shadow-xl text-center text-center text-center text-center">
+                        <div class="text-center md:text-left text-center">
+                            <h2 class="text-4xl font-black text-pink-400 uppercase text-center">Portal Guru</h2>
+                            <p class="text-xs text-pink-300 font-black uppercase tracking-[0.4em] text-center">Pemantauan KIT e-AT</p>
+                        </div>
+                        <button onclick="window.logoutTeacher()" class="px-10 py-4 bg-red-500 text-white rounded-full font-black shadow-lg hover:bg-red-600 transition uppercase tracking-widest text-center text-center">Log Keluar</button>
+                    </div>
+                    <div id="submissions-list" class="space-y-6 max-h-[600px] overflow-y-auto pr-4 text-center"></div>
+                </div>
+
+            </div>
+        </div>
+        
+        <p class="mt-8 text-center text-pink-300 font-bold text-[10px] uppercase tracking-[0.5em] mb-4 text-center text-center">© 2026 KIT e-AT — Kembara Bahasa Kreatif</p>
+    </div>
+
+    <!-- Firebase SDKs & Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Setup animas
+        const bg = document.getElementById('bg-bubbles');
+        for (let i = 0; i < 20; i++) {
+            const b = document.createElement('div');
+            b.className = 'bubble';
+            b.style.left = `${Math.random() * 100}%`;
+            b.style.animationDuration = `${10 + Math.random() * 10}s`;
+            b.style.animationDelay = `${Math.random() * 5}s`;
+            bg.appendChild(b);
+        }
+
+        // Firebase Config
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'kit-e-at-shuffled-v1';
+
+        // Globals
+        window.currentLevel = 1; window.maxUnlockedLevel = 1; window.currentQuestionIdx = 0; 
+        window.currentSelection = []; // Simpan index butang yang dipilih
+        window.currentShuffledIndices = []; // Simpan susunan index rawak untuk Tahap 2 & 3
+        window.totalScore = 0; window.lvl4State = { s:null, k:null, o:null, p:null }; window.questionAnswered = false;
+        window.wrongCount = 0;
+        window.userData = { id: "", name: "", class: "", school: "", knowledge: "", phone: "", answers: {}, feedback: null };
+        window.user = null; let unsubscribeTeacher = null;
+
+        const sfx = {
+            correct: new Audio('https://cdn.pixabay.com/audio/2021/08/04/audio_0625c1539c.mp3'),
+            wrong: new Audio('https://cdn.pixabay.com/audio/2024/02/13/audio_73b185637c.mp3'),
+            isMuted: false
+        };
+
+        window.toggleMute = () => { sfx.isMuted = !sfx.isMuted; document.getElementById('mute-icon').innerText = sfx.isMuted ? '🔇' : '🔊'; };
+        const playSfx = (type) => { if (sfx.isMuted) return; const sound = type === 'correct' ? sfx.correct : sfx.wrong; sound.pause(); sound.currentTime = 0; sound.play().catch(() => {}); };
+
+        const initAuth = async () => { try { if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) { await signInWithCustomToken(auth, __initial_auth_token); } else { await signInAnonymously(auth); } } catch (err) {} };
+        onAuthStateChanged(auth, u => { window.user = u; if (u && !document.getElementById('teacher-view').classList.contains('hidden')) startTeacherListener(); });
+        initAuth();
+
+        const levelData = {
+            1: [
+                { q: ["Pemain", "menyepak", "bola", "ke arah gol."], ans: 1, s:0, k:1, o:2, p:3, words:["Pemain", "menyepak", "bola", "ke arah gol"] },
+                { q: ["Ibu", "menyiram", "pokok bunga", "setiap petang."], ans: 1, s:0, k:1, o:2, p:3, words:["Ibu", "menyiram", "pokok bunga", "setiap petang"] },
+                { q: ["Kucing comel", "mengejar", "tikus", "di dapur."], ans: 1, s:0, k:1, o:2, p:3, words:["Kucing comel", "mengejar", "tikus", "di dapur"] },
+                { q: ["Puteri", "memakai", "mahkota", "yang cantik."], ans: 1, s:0, k:1, o:2, p:3, words:["Puteri", "memakai", "mahkota", "yang cantik"] },
+                { q: ["Adik", "melukis", "pelangi", "pada kertas."], ans: 1, s:0, k:1, o:2, p:3, words:["Adik", "melukis", "pelangi", "pada kertas"] },
+                { q: ["Bapa", "membaiki", "basikal", "di halaman."], ans: 1, s:0, k:1, o:2, p:3, words:["Bapa", "membaiki", "basikal", "di halaman"] },
+                { q: ["Guru", "mengajar", "Sains", "dengan sabar."], ans: 1, s:0, k:1, o:2, p:3, words:["Guru", "mengajar", "Sains", "dengan sabar"] },
+                { q: ["Burung", "terbang", "tinggi", "di angkasa."], ans: 1, s:0, k:1, o:null, p:3, words:["Burung", "terbang", "tinggi", "di angkasa"] },
+                { q: ["Ali", "membaca", "buku cerita", "di perpustakaan."], ans: 1, s:0, k:1, o:2, p:3, words:["Ali", "membaca", "buku cerita", "di perpustakaan"] },
+                { q: ["Siti", "memasak", "nasi lemak", "untuk keluarga."], ans: 1, s:0, k:1, o:2, p:3, words:["Siti", "memasak", "nasi lemak", "untuk keluarga"] }
+            ],
+            2: [
+                { w: ["gambar pelangi yang cantik", "Adik", "melukis"], correctPaths: [[1, 2, 0]], full: "Adik melukis gambar pelangi yang cantik." },
+                { w: ["lobak merah", "Arnab", "memakan", "di kebun."], correctPaths: [[1, 2, 0, 3]], full: "Arnab memakan lobak merah di kebun." },
+                { w: ["basikal yang rosak", "Bapa", "membaiki", "pagi tadi"], correctPaths: [[1, 2, 0, 3]], full: "Bapa membaiki basikal yang rosak pagi tadi." },
+                { w: ["lagu merdu", "Penyanyi", "menyanyikan", "sebuah"], correctPaths: [[1, 2, 3, 0]], full: "Penyanyi menyanyikan sebuah lagu merdu." },
+                { w: ["nota Sains", "Kami", "menyalin", "ke dalam buku"], correctPaths: [[1, 2, 0, 3]], full: "Kami menyalin nota Sains ke dalam buku." },
+                { w: ["pokok kelapa", "Datuk", "menanam", "di belakang rumah"], correctPaths: [[1, 2, 0, 3]], full: "Datuk menanam pokok kelapa di belakang rumah." },
+                { w: ["nasi lemak", "Ibu", "memasak", "di dapur gas"], correctPaths: [[1, 2, 0, 3]], full: "Ibu memasak nasi lemak di dapur gas." },
+                { w: ["bola", "Aiman", "menyepak", "dengan kuat", "ke dalam gol"], correctPaths: [[1, 2, 0, 3, 4]], full: "Aiman menyepak bola dengan kuat ke dalam gol." },
+                { w: ["bunga mawar", "Kakak", "menggubah", "di dalam pasu"], correctPaths: [[1, 2, 0, 3]], full: "Kakak menggubah bunga mawar di dalam pasu." },
+                { w: ["tangan", "Kita", "mencuci", "sebelum makan", "dengan sabun"], correctPaths: [[1, 2, 0, 4, 3], [1, 2, 0, 3, 4]], full: "Kita mencuci tangan dengan sabun sebelum makan." }
+            ],
+            3: [
+                { base: "Arnab itu melompat-lompat", opt: ["di padang rumput yang hijau.", "di dalam gelas air kakak.", "menggunakan sepasang sayap."], ans: 0 },
+                { base: "Puteri raja itu memakai mahkota", opt: ["yang bertatahkan berlian hari ini.", "di dalam perut harimau besar.", "menggunakan kuali panas."], ans: 0 },
+                { base: "Angkasawan itu sedang terapung", opt: ["di dalam Stesen Angkasa Antarabangsa.", "di bawah katil rumah.", "makan nasi lemak di dasar laut."], ans: 0 },
+                { base: "Nelayan itu membawa pulang hasil", opt: ["selepas seharian menjala ikan.", "dengan terbang melintasi pelangi.", "di dalam poket seluar sekolah."], ans: 0 },
+                { base: "Ali sedang mengulang kaji pelajaran", opt: ["di dalam bilik tidurnya yang tenang.", "di atas pokok kelapa tinggi.", "menggunakan sebatang pembaris patah."], ans: 0 },
+                { base: "Siti menghadiahi gurunya bunga", opt: ["sempena sambutan Hari Guru di dewan.", "di dalam peti sejuk yang beku.", "sambil berenang di kolam air panas."], ans: 0 },
+                { base: "Robot itu sedang menjalankan tugas", opt: ["untuk membersihkan kawasan bahaya.", "di dalam awan yang sangat lembut.", "menggunakan kasut sukan baharu."], ans: 0 },
+                { base: "Kereta api itu bergerak pantas", opt: ["di atas landasan besi ke arah utara.", "di dalam sebuah botol kaca yang kecil.", "di atas bumbung rumah nenek."], ans: 0 },
+                { base: "Petani moden itu menggunakan jentera", opt: ["untuk membajak sawah yang luas.", "untuk terbang ke bulan malam tadi.", "di dalam mulut seekor naga berapi."], ans: 0 },
+                { base: "Doktor pakar itu memeriksa pesakit", opt: ["di dalam klinik dengan penuh teliti.", "sambil menari tarian singa.", "menggunakan sebuah basikal roda tiga."], ans: 0 }
+            ],
+            4: [
+                { s: ["Sang Kancil", "Kura-kura"], k: ["sedang berlumba", "sedang berjalan"], o: ["di pinggir hutan", "ke garisan penamat"], p: ["dengan penuh semangat.", "untuk membuktikan siapa pantas."] },
+                { s: ["Seorang pelukis", "Artis muda"], k: ["sedang melakarkan", "sedang mewarnakan"], o: ["lukisan mural", "potret cantik"], p: ["pada dinding sekolah kusam.", "menggunakan cat yang berkualiti."] },
+                { s: ["Pasukan penyelamat", "Anggota bomba"], k: ["berjaya memadamkan", "sedang mengawal"], o: ["kebakaran besar", "api marak"], p: ["di kawasan perindustrian semalam.", "supaya tidak merebak ke rumah."] },
+                { s: ["Ibu bapa", "Para penjaga"], k: ["hendaklah memberi", "perlulah membimbing"], o: ["perhatian penuh", "anak-anak mereka"], p: ["sejak mereka masih kecil.", "demi masa depan yang cerah."] },
+                { s: ["Kita semua", "Masyarakat"], k: ["mestilah mengutip", "perlu membuang"], o: ["sampah sarap", "sisa makanan"], p: ["ke dalam tong yang disediakan.", "demi menjaga kebersihan alam."] },
+                { s: ["Pasukan pengakap", "Kumpulan kadet"], k: ["sedang membina", "telah memasang"], o: ["khemah besar", "gajet perkhemahan"], p: ["di tapak perkhemahan sungai.", "dengan kerjasama yang erat."] },
+                { s: ["Pihak sekolah", "Guru Besar"], k: ["mengadakan kem", "merancang program"], o: ["motivasi diri", "jati diri murid"], p: ["untuk membangkitkan semangat.", "di dewan pada hujung minggu."] },
+                { s: ["Tukang kebun", "Pekerja sekolah"], k: ["sentiasa menyiram", "rajin menjaga"], o: ["pokok bunga", "tanaman hiasan"], p: ["setiap pagi supaya indah.", "dengan penuh dedikasi."] },
+                { s: ["Pemain bola", "Atlet negara"], k: ["sedang berlatih", "tekun mengasah"], o: ["kemahiran bola", "teknik sepakan"], p: ["setiap hari demi nama negara.", "bersama jurulatih berpengalaman."] },
+                { s: ["Sasterawan itu", "Penulis skrip"], k: ["sedang mengarang", "berjaya menyiapkan"], o: ["karya agung", "novel terbaharu"], p: ["yang penuh dengan pengajaran.", "pada waktu sunyi di perpustakaan."] }
+            ],
+            5: [ "mengusahakan", "mempromosikan", "memperkukuhkan", "menyelenggara", "mendokumentasikan", "mentransformasikan", "melaksanakan", "menganalisis", "mempersiapkan", "mengimplimentasikan" ],
+            6: [ "Cara menghargai alam sekitar.", "Langkah menjaga keselamatan diri.", "Kebaikan membantu orang lain.", "Impian saya untuk masa depan.", "Kepentingan mematuhi peraturan.", "Cara memupuk semangat patriotik.", "Manfaat membaca buku.", "Langkah mencegah nyamuk aedes.", "Cara menghormati orang tua.", "Kepentingan gaya hidup sihat." ]
+        };
+
+        // UI Handlers
+        window.goSetup = () => { document.getElementById('home-view').classList.add('hidden'); document.getElementById('setup-view').classList.remove('hidden'); document.getElementById('sub-header').innerText = "KAD PENGENALAN"; };
+        window.backToHome = () => { document.getElementById('setup-view').classList.add('hidden'); document.getElementById('home-view').classList.remove('hidden'); document.getElementById('sub-header').innerText = "Kembara Pintar Bina Ayat"; };
+        window.backToSetup = () => { document.getElementById('notes-view').classList.add('hidden'); document.getElementById('setup-view').classList.remove('hidden'); document.getElementById('sub-header').innerText = "KAD PENGENALAN"; };
+        window.backToNotes = () => { document.getElementById('game-view').classList.add('hidden'); document.getElementById('game-ui-header').classList.add('hidden'); document.getElementById('notes-view').classList.remove('hidden'); document.getElementById('sub-header').innerText = `Rujukan SKOP, ${window.userData.name}!`; };
+
+        window.goToNotes = async () => {
+            const n = document.getElementById('input-nama').value.trim();
+            const k = document.getElementById('input-kelas').value.trim();
+            const s = document.getElementById('input-sekolah').value.trim();
+            const kn = document.querySelector('input[name="pref"]:checked').value;
+            if (!n || !k || !s) { alert("Sila isi maklumat dulu!"); return; }
+            if (!window.user) { alert("Menyambung..."); return; }
+            const sid = window.user.uid + "_" + Date.now();
+            window.userData = { id: sid, name: n, class: k, school: s, knowledge: kn, phone: "", totalScore: 0, answers: {}, feedback: null };
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', sid), window.userData);
+                document.getElementById('display-name').innerText = n;
+                document.getElementById('display-class').innerText = k;
+                document.getElementById('setup-view').classList.add('hidden');
+                document.getElementById('notes-view').classList.remove('hidden');
+                document.getElementById('sub-header').innerText = `BELAJAR DULU, ${n.toUpperCase()}!`;
+            } catch (e) { alert("Ralat pangkalan data."); }
+        };
+
+        window.startGame = () => {
+            document.getElementById('notes-view').classList.add('hidden');
+            document.getElementById('game-ui-header').classList.remove('hidden');
+            document.getElementById('game-view').classList.remove('hidden');
+            document.getElementById('sub-header').innerText = `MISI BERMULA!`;
+            updateLevelButtonsUI(); window.changeLevel(1);
+        };
+
+        window.updateScore = async (pts) => {
+            window.totalScore += pts; if (window.totalScore < 0) window.totalScore = 0;
+            document.getElementById('total-score').innerText = window.totalScore;
+            try { await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', window.userData.id), { totalScore: window.totalScore }); } catch (e) {}
+            const c = document.getElementById('score-container');
+            if(c) { c.classList.remove('score-pop'); void c.offsetWidth; c.classList.add('score-pop'); }
+        };
+
+        const updateLevelButtonsUI = () => {
+            for (let i = 1; i <= 6; i++) {
+                const btn = document.getElementById(`btn-${i}`);
+                if (i <= window.maxUnlockedLevel) { btn.classList.remove('locked-level'); btn.innerHTML = `T${i}`; }
+                else { btn.classList.add('locked-level'); btn.innerHTML = `🔒`; }
+            }
+        };
+
+        window.changeLevel = (lvl) => {
+            if (lvl > window.maxUnlockedLevel) return;
+            window.currentLevel = lvl; window.currentQuestionIdx = 0; window.currentSelection = [];
+            window.questionAnswered = false; window.wrongCount = 0; window.lvl4State = { s:null, k:null, o:null, p:null };
+            renderLevel();
+            for(let i=1; i<=6; i++) {
+                const b = document.getElementById(`btn-${i}`);
+                if(i===lvl) b.classList.add('active-level'); else b.classList.remove('active-level');
+            }
+        };
+
+        window.nextQuestion = () => {
+            if (window.currentQuestionIdx < 9) {
+                window.currentQuestionIdx++; window.currentSelection = [];
+                window.questionAnswered = false; window.wrongCount = 0; renderLevel();
+            } else {
+                if (window.currentLevel === window.maxUnlockedLevel && window.maxUnlockedLevel < 6) {
+                    window.maxUnlockedLevel++; updateLevelButtonsUI();
+                }
+                if (window.currentLevel === 6) { goToFeedback(); }
+                else { showFeedback(true, `Tahap baru dibuka!`, "🏆"); document.getElementById('next-btn').classList.add('hidden'); }
+            }
+        };
+
+        const renderLevel = () => {
+            hideFeedback();
+            const container = document.getElementById('level-content');
+            const data = levelData[window.currentLevel][window.currentQuestionIdx];
+            const titles = ["", "Pencarian Kata", "Susunan Ajaib", "Logik Huraian", "Padanan Pintar", "Kata Aras Tinggi", "Penulis Cilik"];
+            document.getElementById('level-title-display').innerText = titles[window.currentLevel];
+            document.getElementById('question-counter').innerText = `SOALAN ${window.currentQuestionIdx + 1} / 10`;
+            let inst = ["", "Pilih 'Kata Kerja' (Perbuatan) dalam ayat.", "Susun perkataan mengikut SKOP.", "Pilih Perluasan (P) paling logik.", "Padankan S, K, O dan P.", "Bina ayat panjang.", "Tulis ayat panjang ikut tajuk."];
+            let html = `<div class="mb-4 text-center text-pink-400 font-black italic uppercase text-sm underline decoration-yellow-400">${inst[window.currentLevel]}</div>`;
+            
+            if (window.currentLevel === 1) {
+                html += `<div class="flex flex-wrap gap-4 justify-center mt-12">${data.q.map((w, i) => `<button onclick="window.checkLvl1(${i})" class="bubble-btn px-6 py-4 bg-white border-4 border-pink-100 rounded-[2rem] font-black hover:border-pink-400 transition text-lg text-pink-700">${w}</button>`).join('')}</div>`;
+            } else if (window.currentLevel === 2) {
+                // Shuffle logic for Tahap 2 words display (once per question)
+                if (window.currentSelection.length === 0 && !window.questionAnswered) {
+                    window.currentShuffledIndices = Array.from(Array(data.w.length).keys()).sort(() => Math.random() - 0.5);
+                }
+                html += `<div class="bg-yellow-50 p-6 rounded-[3rem] mb-8 min-h-[100px] flex flex-wrap gap-2 justify-center border-4 border-dashed border-yellow-200 shadow-inner" id="drop-zone">${window.currentSelection.map(idx => `<span class="px-5 py-2 bg-pink-500 text-white rounded-full font-black shadow-lg">${data.w[idx]}</span>`).join('')}</div><div class="flex flex-wrap gap-3 justify-center">`;
+                html += window.currentShuffledIndices.map(i => `<button onclick="window.selectLvl2(${i})" ${window.currentSelection.includes(i) ? 'disabled' : ''} class="bubble-btn px-5 py-3 ${window.currentSelection.includes(i) ? 'bg-gray-200 text-gray-400' : 'bg-white border-2 border-yellow-500 text-yellow-900'} rounded-full font-black transition">${data.w[i]}</button>`).join('');
+                html += `</div><div class="mt-6 text-center"><button onclick="window.resetLvl2()" class="text-xs font-black text-pink-300 uppercase hover:text-pink-400">Mula Semula</button></div>`;
+            } else if (window.currentLevel === 3) {
+                // Shuffle logic for Tahap 3 options (once per question)
+                if (!window.questionAnswered && window.wrongCount === 0 && (window.currentShuffledIndices.length === 0 || window.currentShuffledIndices.length !== data.opt.length)) {
+                    window.currentShuffledIndices = Array.from(Array(data.opt.length).keys()).sort(() => Math.random() - 0.5);
+                }
+                html += `<div class="text-xl md:text-2xl font-black text-center mb-10 p-8 bg-pink-500 rounded-[3rem] text-white shadow-2xl italic border-4 border-white">"${data.base} ..."</div><div class="grid grid-cols-1 gap-4">`;
+                html += window.currentShuffledIndices.map(i => `<button onclick="window.checkLvl3(${i})" class="bubble-btn p-5 text-left bg-white border-4 border-pink-50 rounded-[2rem] font-black hover:border-pink-300 transition text-gray-700">${data.opt[i]}</button>`).join('');
+                html += `</div>`;
+            } else if (window.currentLevel === 4) {
+                html += `<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8 text-center"><div class="contents">${['s','k','o','p'].map(cat => `<div class="bg-white/50 p-4 rounded-[2rem] border-2 border-pink-100 shadow-sm text-center"><div class="text-center font-black text-[10px] uppercase text-pink-300 mb-3 tracking-widest">${cat.toUpperCase()}</div><div class="space-y-3">${data[cat].map(word => `<button onclick="window.selectLvl4('${cat}', '${word}')" class="w-full p-3 bg-white border-2 border-transparent rounded-2xl text-[10px] leading-tight font-black transition lvl4-btn text-pink-700 shadow-sm" data-cat="${cat}" data-word="${word}">${word}</button>`).join('')}</div></div>`).join('')}</div></div><div class="text-center"><button onclick="window.checkLvl4()" class="bubble-btn px-14 py-4 bg-yellow-400 text-yellow-900 rounded-full font-black text-xl uppercase tracking-widest">SAHKAN! ➔</button></div>`;
+            } else if (window.currentLevel === 5 || window.currentLevel === 6) {
+                const k = window.currentLevel === 5 ? `Guna Kata Kerja: <span class="text-pink-500 underline font-black text-2xl uppercase ml-2">${data}</span>` : `Tajuk: <span class="text-pink-500 font-black text-xl ml-2">${data}</span>`;
+                html += `<div class="text-center mb-6 p-8 bg-pink-50 rounded-[3rem] border-4 border-white font-bold text-gray-700 shadow-inner">${k}</div><textarea id="user-input" class="w-full p-8 border-4 border-pink-100 rounded-[3rem] h-48 text-lg focus:border-pink-300 outline-none transition font-medium bg-white/50 text-center" placeholder="Tulis ayat SKOP anda di sini..."></textarea><div class="mt-4 flex flex-col md:flex-row justify-between items-center gap-4 text-center"><span class="text-[10px] font-black text-pink-300 uppercase tracking-widest">Min. 10 Perkataan (+10 ⭐)</span><button onclick="window.checkLvl5_6()" class="bubble-btn px-12 py-5 bg-pink-400 text-white rounded-full font-black text-xl w-full md:w-auto">HANTAR JAWAPAN!</button></div>`;
+            }
+            container.innerHTML = html;
+        };
+
+        const showFeedback = (s, msg, icon = null, isSuggestion = false) => {
+            const area = document.getElementById('feedback-area'); const box = document.getElementById('feedback-message'); 
+            const chr = document.getElementById('char-icon'); const nbt = document.getElementById('next-btn'); 
+            area.classList.remove('hidden', 'bg-pink-50', 'bg-yellow-50');
+            if(!s) { area.classList.add('shake-effect'); area.classList.add(isSuggestion ? 'bg-yellow-50' : 'bg-pink-50'); } else { area.classList.remove('shake-effect'); area.classList.add('bg-pink-50'); }
+            box.innerText = msg; chr.innerText = icon ? icon : (s ? "🍭" : "😢"); 
+            box.className = s ? "text-pink-600 font-black text-xl text-center" : "text-gray-500 font-black text-xl";
+            if (s || isSuggestion) { nbt.classList.remove('hidden'); playSfx('correct'); }
+            else { nbt.classList.add('hidden'); playSfx('wrong'); }
+            if(!s && !isSuggestion) setTimeout(() => area.classList.remove('shake-effect'), 350);
+        };
+        const hideFeedback = () => document.getElementById('feedback-area').classList.add('hidden');
+
+        const goToFeedback = () => {
+            document.getElementById('game-view').classList.add('hidden');
+            document.getElementById('game-ui-header').classList.add('hidden');
+            document.getElementById('feedback-view').classList.remove('hidden');
+            document.getElementById('sub-header').innerText = "MISI TAMAT!";
+        };
+
+        window.submitFeedback = async () => {
+            const suit = document.querySelector('input[name="suit"]:checked')?.value;
+            const eff = document.querySelector('input[name="eff"]:checked')?.value;
+            const ease = document.querySelector('input[name="ease"]:checked')?.value;
+            const comment = document.getElementById('user-comment').value.trim();
+            if (!suit || !eff || !ease) { alert("Sila beri penilaian bintang!"); return; }
+            const feedbackData = { rating_suitability: suit, rating_effectiveness: eff, rating_ease: ease, comment: comment, submitted_at: new Date().toISOString() };
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', window.userData.id), { feedback: feedbackData });
+                document.getElementById('feedback-view').classList.add('hidden');
+                document.getElementById('phone-view').classList.remove('hidden');
+            } catch (e) { alert("Gagal hantar maklum balas."); }
+        };
+
+        window.generateCert = async () => {
+            const phone = document.getElementById('input-phone').value.trim();
+            if (!phone) { alert("Sila masukkan nombor telefon!"); return; }
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', window.userData.id), { phone: phone });
+                document.getElementById('phone-view').classList.add('hidden');
+                document.getElementById('cert-view').classList.remove('hidden');
+                document.getElementById('cert-name').innerText = window.userData.name.toUpperCase();
+                document.getElementById('cert-class').innerText = window.userData.class.toUpperCase();
+                const d = new Date();
+                document.getElementById('cert-date').innerText = `${d.getDate()} ${["JAN", "FEB", "MAC", "APR", "MEI", "JUN", "JUL", "OGOS", "SEPT", "OKT", "NOV", "DIS"][d.getMonth()]} ${d.getFullYear()}`;
+            } catch (e) { alert("Ralat menjana sijil."); }
+        };
+
+        window.downloadCert = () => {
+            const element = document.getElementById('certificate-area');
+            const opt = {
+                margin:       [0.5, 0.5],
+                filename:     `Sijil_KIT_eAT_${window.userData.name}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, logging: false, useCORS: true },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
+            };
+            html2pdf().set(opt).from(element).save();
+        };
+
+        // Handlers
+        window.checkLvl1 = i => {
+            if (window.questionAnswered) return;
+            const data = levelData[1][window.currentQuestionIdx];
+            if (i === data.ans) { updateScore(10); window.questionAnswered = true; showFeedback(true, "TEPAT! Itu ialah perbuatan."); }
+            else {
+                window.wrongCount++; updateScore(-5);
+                if (window.wrongCount >= 3) { window.questionAnswered = true; showFeedback(false, `Jawapan yang betul ialah '${data.words[data.ans]}'.`, "💡", true); }
+                else { 
+                    let msg = "SALAH! ";
+                    if (i === data.s) msg += "Itu Subjek, bukan perbuatan.";
+                    else if (i === data.o) msg += "Itu Objek, bukan perbuatan.";
+                    else msg += "Itu Perluasan, bukan perbuatan.";
+                    showFeedback(false, msg); 
+                }
+            }
+        };
+
+        window.selectLvl2 = idx => {
+            if (window.questionAnswered) return;
+            if (!window.currentSelection.includes(idx)) {
+                window.currentSelection.push(idx); renderLevel();
+                const data = levelData[2][window.currentQuestionIdx];
+                if (window.currentSelection.length === data.w.length) {
+                    const isAnyCorrect = data.correctPaths.some(path => JSON.stringify(window.currentSelection) === JSON.stringify(path));
+                    if (isAnyCorrect) { updateScore(10); window.questionAnswered = true; showFeedback(true, "MANTAP! Susunan yang gramatis."); }
+                    else {
+                        window.wrongCount++; updateScore(-5);
+                        if (window.wrongCount >= 3) { window.questionAnswered = true; showFeedback(false, `Jawapan terbaik: "${data.full}".`, "💡", true); }
+                        else { showFeedback(false, "SALAH! Mesti ikut urutan S+K+O+P."); }
+                    }
+                }
+            }
+        };
+
+        window.checkLvl3 = i => {
+            if (window.questionAnswered) return;
+            const data = levelData[3][window.currentQuestionIdx];
+            // 'i' adalah index dari shuffledIndices, kita check adakah data.opt[i] adalah jawapan betul (ans:0)
+            if (i === data.ans) { updateScore(10); window.questionAnswered = true; showFeedback(true, "BIJAK! Huraian itu paling logik."); }
+            else {
+                window.wrongCount++; updateScore(-5);
+                if (window.wrongCount >= 3) {
+                    window.questionAnswered = true;
+                    showFeedback(false, `Pilihan yang tepat: "${data.opt[data.ans]}".`, "💡", true);
+                } else { showFeedback(false, "SALAH! Pilihan ini tidak sesuai dengan perbuatan tersebut."); }
+            }
+        };
+
+        window.selectLvl4 = (c, w) => {
+            if (window.questionAnswered) return;
+            document.querySelectorAll(`.lvl4-btn[data-cat="${c}"]`).forEach(b => { b.classList.remove('bg-pink-600', 'text-white', 'border-white'); b.classList.add('bg-white', 'text-pink-700'); });
+            const t = Array.from(document.querySelectorAll('.lvl4-btn')).find(b => b.dataset.word === w && b.dataset.cat === c);
+            t.classList.add('bg-pink-600', 'text-white', 'border-white'); window.lvl4State[c] = w;
+        };
+
+        window.checkLvl4 = () => {
+            if (window.questionAnswered) return;
+            if (Object.values(window.lvl4State).every(v => v !== null)) { updateScore(10); window.questionAnswered = true; showFeedback(true, "SEMPURNA! Padanan yang baik."); }
+            else {
+                window.wrongCount++; updateScore(-5);
+                if (window.wrongCount >= 3) { window.questionAnswered = true; showFeedback(false, "Sila lengkapkan S, K, O dan P mengikut logik ayat.", "💡", true); }
+                else { showFeedback(false, "ALAMAK! Lengkapkan semua kategori."); }
+            }
+        };
+
+        window.checkLvl5_6 = async () => {
+            if (window.questionAnswered) return;
+            const v = document.getElementById('user-input').value.trim();
+            const wa = v.split(/\s+/).filter(x => x.length > 0);
+            if (wa.length < 10) {
+                window.wrongCount++; updateScore(-5);
+                if (window.wrongCount >= 3) { window.questionAnswered = true; showFeedback(false, "Huraian yang panjang (min 10 kata) penting untuk ayat yang lengkap.", "💡", true); return; }
+                showFeedback(false, `Terlalu pendek (${wa.length} kata). Perlu sekurang-kurangnya 10 kata.`);
+                return;
+            }
+            try {
+                const ak = `L${window.currentLevel}_Q${window.currentQuestionIdx + 1}`;
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', window.userData.id), { [`answers.${ak}`]: v });
+            } catch (e) {}
+            if (window.currentLevel === 5) {
+                const req = levelData[5][window.currentQuestionIdx];
+                if (v.toLowerCase().includes(req.toLowerCase())) { updateScore(10); window.questionAnswered = true; showFeedback(true, "AYAT HEBAT!"); }
+                else {
+                    window.wrongCount++; updateScore(-5);
+                    if (window.wrongCount >= 3) { window.questionAnswered = true; showFeedback(false, `Pastikan kata kerja '${req}' digunakan dengan imbuhan yang betul.`, "💡", true); }
+                    else { showFeedback(false, `Guna perkataan '${req}'!`); }
+                }
+            } else { updateScore(10); window.questionAnswered = true; showFeedback(true, "ANDA JUARA!"); }
+        };
+
+        window.showTeacherLogin = () => { const pass = prompt("KATA LALUAN GURU:"); if (pass === "guru123") { document.getElementById('setup-view').classList.add('hidden'); document.getElementById('teacher-view').classList.remove('hidden'); if (window.user) startTeacherListener(); } else if (pass !== null) { alert("SALAH!"); } };
+        window.logoutTeacher = () => { if (unsubscribeTeacher) unsubscribeTeacher(); document.getElementById('teacher-view').classList.add('hidden'); document.getElementById('setup-view').classList.remove('hidden'); };
+        window.resetLvl2 = () => { if (!window.questionAnswered) { window.currentSelection = []; renderLevel(); } };
+
+        const startTeacherListener = () => {
+            unsubscribeTeacher = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'submissions'), sn => {
+                const lc = document.getElementById('submissions-list'); if (sn.empty) { lc.innerHTML = "<p class='text-center text-gray-300 font-bold'>TIADA DATA.</p>"; return; }
+                let h = ""; sn.forEach(ds => {
+                    const d = ds.data(); const f = d.feedback || {};
+                    h += `<div class="teacher-card bg-white p-6 rounded-[3rem] mb-6 shadow border border-pink-100">
+                        <div class="flex justify-between items-start mb-4">
+                            <div><h3 class="text-xl font-black text-pink-600 uppercase">${d.name}</h3><p class="text-[10px] text-gray-400 uppercase font-black">${d.class} | ${d.school}</p><p class="text-[10px] text-blue-400 font-black">TEL: ${d.phone || 'TIADA'}</p></div>
+                            <div class="bg-yellow-400 text-yellow-900 px-4 py-1 rounded-full font-black text-xs text-center">SKOR: ${d.totalScore} ⭐</div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 text-center">
+                            <div class="bg-yellow-50/50 p-4 rounded-2xl text-center"><h4 class="text-[10px] font-black text-yellow-600 mb-2 uppercase">Penilaian</h4>
+                                <p class="text-[9px] font-bold">1: ${f.rating_suitability || '-'}★ | 2: ${f.rating_effectiveness || '-'}★ | 3: ${f.rating_ease || '-'}★</p>
+                                <p class="italic text-[10px] mt-2">"${f.comment || 'Tiada komen.'}"</p>
+                            </div>
+                            <div class="bg-pink-50/50 p-4 rounded-2xl">
+                                <h4 class="text-[10px] font-black text-pink-400 mb-2 uppercase text-center">Jawapan</h4>
+                                <div class="max-h-24 overflow-y-auto space-y-1">
+                                    ${Object.entries(d.answers || {}).map(([k,v]) => `<p class="text-[9px] text-center"><span class="font-bold text-pink-400 uppercase">${k}:</span> "${v}"</p>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                lc.innerHTML = h;
+            });
+        };
+    </script>
+</body>
+</html>
